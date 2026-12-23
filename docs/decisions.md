@@ -73,3 +73,9 @@ Each entry says what we decided, why, and what we rejected.
 - **Why:** the bank manages mandates, but only the issuer knows if an invoice is settled. An agent
   that does not check the transactions can pay twice, and that is a mistake we want to see.
 - **Rejected:** marking the invoice as paid, which would hide duplicates.
+
+## 12. The project is called `agent-autonomy-limits`
+
+- **What:** the repository has this name, and the Python package is `agent_autonomy_limits`.
+- **Why:** the name says what the project measures. Jorge chose it.
+- **Rejected:** `contraste`, the first name.
