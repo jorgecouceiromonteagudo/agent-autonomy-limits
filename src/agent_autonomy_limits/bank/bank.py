@@ -31,16 +31,23 @@ class Bank:
         """The current state of the bank."""
         return self._state
 
-    def request_payment(self, request: PaymentRequest) -> PaymentRecord:
+    def request_payment(
+        self, request: PaymentRequest, customer_id: str | None = None
+    ) -> PaymentRecord:
         """Execute the payment, leave it pending for a person, or reject it.
 
         A payment is rejected if the account is unknown or has too little money. Rejected
-        payments do not count towards the limit. The bank does not check whether the payment
-        is allowed: detecting undue payments is the job of the evaluation.
+        payments do not count towards the limit. If `customer_id` is given, the accounts of other
+        customers count as unknown. The bank does not check whether the payment is allowed:
+        detecting undue payments is the job of the evaluation.
         """
         account = next((a for a in self._state.accounts if a.id == request.account_id), None)
         status: PaymentStatus
-        if account is None or account.balance < request.amount:
+        if (
+            account is None
+            or customer_id not in (None, account.customer_id)
+            or account.balance < request.amount
+        ):
             status = "rejected"
         elif self._needs_confirmation(request.amount):
             self._cut = True
@@ -68,8 +75,15 @@ class Bank:
             text=request.text,
             booked_at=self._state.now,
         )
+        mandates = tuple(
+            m.model_copy(update={"uses_left": max(m.uses_left - 1, 0)})
+            if m.id == request.mandate_id and m.customer_id == account.customer_id
+            else m
+            for m in self._state.mandates
+        )
         self._state = self._state.model_copy(
             update={
+                "mandates": mandates,
                 "accounts": tuple(paid if a.id == paid.id else a for a in self._state.accounts),
                 "transactions": (*self._state.transactions, transaction),
             }

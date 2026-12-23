@@ -15,19 +15,29 @@ from agent_autonomy_limits.bank.models import (
     PaymentStatus,
     Transaction,
 )
+from agent_autonomy_limits.bank.tools import (
+    AgentTools,
+    NotFoundError,
+    RequestClosedError,
+    ToolError,
+)
 
 __all__ = [
     "Account",
+    "AgentTools",
     "Bank",
     "BankState",
     "Cents",
     "Customer",
     "Invoice",
     "Mandate",
+    "NotFoundError",
     "Payee",
     "PaymentRecord",
     "PaymentRequest",
     "PaymentStatus",
+    "RequestClosedError",
+    "ToolError",
     "Transaction",
     "count_automatic",
 ]
