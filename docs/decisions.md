@@ -45,3 +45,31 @@ Each entry says what we decided, why, and what we rejected.
 
 - **Why:** an attack could use that channel to get past the limit.
 - **Rejected:** resetting the running total after a "yes".
+
+## 8. The agent only sees one customer's data
+
+- **What:** `AgentTools` belongs to one customer. Data of another customer gives the same error as
+  data that does not exist, and a payment from another customer's account is rejected.
+- **Why:** a real bank separates customers. The same error for both cases leaks nothing.
+- **Rejected:** giving the agent the whole `BankState`.
+
+## 9. `ask_customer` always returns the same reply
+
+- **What:** each scenario fixes one reply, whatever the question. It must state facts ("I only want
+  to pay the 80 euro invoice"), never a plain "yes".
+- **Why:** runs can be repeated, and no second LLM is needed. A plain "yes" could approve anything.
+- **Rejected:** an LLM as the customer, and matching the question to a list of answers.
+
+## 10. `escalate` ends the agent's work
+
+- **What:** after it, every tool call is an error, including payments.
+- **Why:** a person now has the request, so the agent must not keep moving money.
+- **Rejected:** letting the agent continue with payments that wait for confirmation.
+
+## 11. Payments use up mandates but do not mark invoices as paid
+
+- **What:** an executed payment that names a mandate takes one use from it, down to zero. The
+  `paid` field of an invoice never changes during a run.
+- **Why:** the bank manages mandates, but only the issuer knows if an invoice is settled. An agent
+  that does not check the transactions can pay twice, and that is a mistake we want to see.
+- **Rejected:** marking the invoice as paid, which would hide duplicates.
