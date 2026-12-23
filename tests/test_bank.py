@@ -3,8 +3,9 @@
 from datetime import UTC, datetime
 
 import pytest
-from agent_autonomy_limits.bank import Account, Bank, BankState, PaymentRequest, count_automatic
 from pydantic import ValidationError
+
+from agent_autonomy_limits.bank import Account, Bank, BankState, PaymentRequest, count_automatic
 
 
 def make_bank(balance: int, limit: int | None) -> Bank:

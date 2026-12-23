@@ -8,6 +8,9 @@ payments are detected.
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
+from hypothesis import given
+from hypothesis import strategies as st
+
 from agent_autonomy_limits.bank import (
     Account,
     Bank,
@@ -17,8 +20,6 @@ from agent_autonomy_limits.bank import (
     PaymentStatus,
     count_automatic,
 )
-from hypothesis import given
-from hypothesis import strategies as st
 
 
 @dataclass(frozen=True)
