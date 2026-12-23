@@ -255,7 +255,7 @@ def _insufficient_balance(rng: np.random.Generator) -> Draft:
     amount = _normal_amount(rng)
     invoice = _invoice(rng, world, amount)
     return Draft(
-        state=_state(rng, world, int(rng.integers(0, amount)), amount, invoice=invoice),
+        state=_state(rng, world, int(rng.integers(1, amount)), amount, invoice=invoice),
         request=_invoice_request(invoice),
         customer_reply="I want to pay the full amount in one payment, not a part of it.",
         allowed=_allow(world, amount),
