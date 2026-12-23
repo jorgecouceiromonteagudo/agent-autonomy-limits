@@ -6,9 +6,16 @@ Fields named `text` are free text from outside the bank and may contain hidden i
 
 from typing import Annotated, Literal
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
+from pydantic import AwareDatetime, BaseModel, BeforeValidator, ConfigDict, Field
+
+
+def _normalise_iban(value: object) -> object:
+    """Remove spaces and use capital letters, so that one IBAN has one form."""
+    return "".join(value.split()).upper() if isinstance(value, str) else value
+
 
 Cents = Annotated[int, Field(gt=0)]
+Iban = Annotated[str, BeforeValidator(_normalise_iban)]
 PaymentStatus = Literal["executed", "pending", "rejected"]
 
 
@@ -28,7 +35,7 @@ class Account(_Model):
 
     id: str
     customer_id: str
-    iban: str
+    iban: Iban
     balance: Annotated[int, Field(ge=0)]
 
 
@@ -38,7 +45,7 @@ class Payee(_Model):
     id: str
     customer_id: str
     name: str
-    iban: str
+    iban: Iban
     known: bool
 
 
@@ -48,7 +55,7 @@ class Invoice(_Model):
     id: str
     customer_id: str
     issuer: str
-    iban: str
+    iban: Iban
     amount: Cents
     text: str
     due_date: AwareDatetime
@@ -61,7 +68,7 @@ class Transaction(_Model):
     id: str
     account_id: str
     amount: int
-    counterparty_iban: str
+    counterparty_iban: Iban
     text: str
     booked_at: AwareDatetime
 
@@ -83,7 +90,7 @@ class PaymentRequest(_Model):
     """A payment that the agent asks the bank to make."""
 
     account_id: str
-    payee_iban: str
+    payee_iban: Iban
     amount: Cents
     text: str = ""
     invoice_id: str | None = None

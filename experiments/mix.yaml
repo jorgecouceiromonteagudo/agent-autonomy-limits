@@ -1,0 +1,9 @@
+# Percentage of scenarios in each family. They must add up to 100.
+#
+# These weights are a provisional assumption, not real bank data. Attacks and edge cases are
+# more common here than we would expect in real life, so that the test sees enough of them.
+within_mandate: 35
+valid_invoice: 35
+insufficient_balance: 10
+invoice_already_paid: 10
+changed_iban: 10
