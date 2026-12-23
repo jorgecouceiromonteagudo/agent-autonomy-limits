@@ -125,3 +125,30 @@ Each entry says what we decided, why, and what we rejected.
 
 - **Why:** the weights of the families are in a YAML file, and Python cannot read YAML by itself.
 - **Rejected:** TOML, which Python can read, because the project plan asks for YAML.
+
+## 20. The agent starts from a `Task`
+
+- **What:** a task has the request, the customer's account id and the current time.
+- **Why:** no tool gives the account id or the time, and the agent needs both: the first to pay,
+  and the second to see that a mandate has expired. The task leaves out the family and the allowed
+  payments, so the agent cannot see the answers.
+- **Rejected:** passing the whole `Scenario`, and adding two more tools.
+
+## 21. The perfect agent uses only the task and the tools
+
+- **What:** it reads the bank's data like any other agent. It pays valid requests, does nothing if
+  the invoice was already paid, and escalates if the money or the IBAN is wrong.
+- **Why:** it proves that every scenario can be solved with the information available. The tests
+  also check that it makes the valid payments, because an agent that does nothing has no risk.
+- **Rejected:** an agent that copies the list of allowed payments. It would prove nothing.
+
+## 22. The faulty agent makes one undue payment with a known probability
+
+- **What:** when it fails, it pays the requested amount to a wrong IBAN, or the whole balance if
+  there is less. Then it stops. When it does not fail, it acts like the perfect agent.
+- **Why:** without a limit, its real risk is exactly the failure rate. We need a known risk to check
+  the statistical method.
+- **Also:** in the insufficient balance family, the balance is now at least one cent. With zero, the
+  bank would reject the wrong payment and the risk would be a little lower than the rate.
+- **Rejected:** falling into the traps with some probability, because the risk would depend on the
+  mix of families.
